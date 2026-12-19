@@ -1,0 +1,5 @@
+0000000000000000000000000000000000000000 94ac8211c2090f3e9bb0ec176865eb79a533a9b6 Vasilisa Latypova <v.latypova@1440.space> 1797335378 +0300	clone: from https://github.com/Vetselet/RL_attitude_control.git
+94ac8211c2090f3e9bb0ec176865eb79a533a9b6 71f38da9fa4cbe742ca9c88176178ff50ccc5eb0 Vasilisa Latypova <v.latypova@1440.space> 1797335490 +0300	commit: пример с ориентацией
+71f38da9fa4cbe742ca9c88176178ff50ccc5eb0 73b1fa3bb0d5a9701e1cc2a461d195940a7dcfe6 Vasilisa Latypova <v.latypova@1440.space> 1797335692 +0300	commit: пример с ориентацией
+73b1fa3bb0d5a9701e1cc2a461d195940a7dcfe6 5010b5e21052241b8d189fea5dccca09ccd79934 Vasilisa Latypova <v.latypova@1440.space> 1797335859 +0300	commit: добавлен пример с ориентацией
+5010b5e21052241b8d189fea5dccca09ccd79934 bb45280de328462361c27be9e099a911a53f514f Vasilisa Latypova <v.latypova@1440.space> 1797339770 +0300	commit: ci: add uv

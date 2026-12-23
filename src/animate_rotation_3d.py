@@ -39,6 +39,7 @@ def animate_rl_scenarios(
     speed=2.0,
     fast_after=36.0,
     show=True,
+    action_correction=None,
 ):
     """Создаёт по одной GIF для каждого выбранного сценария RL.
 
@@ -66,6 +67,7 @@ def animate_rl_scenarios(
             val_env, best_model, test_scenarios, scenario=number,
             filename=directory / f"rl_scenario_{number}.gif",
             seed=seed, step=step, speed=speed, fast_after=fast_after, show=show,
+            action_correction=action_correction,
         )
     return paths
 
@@ -82,6 +84,7 @@ def animate_rl_scenario(
     speed=2.0,
     fast_after=36.0,
     show=True,
+    action_correction=None,
 ) -> Path:
     """Воспроизводит один сценарий с уже загруженной моделью и возвращает путь к GIF.
 
@@ -89,13 +92,15 @@ def animate_rl_scenario(
     scenario — номер сценария, например 2 для разворота на 180°.
     filename — путь к файлу. По умолчанию имя содержит номер сценария.
     seed задаёт инициализацию среды. Команды модели выбираются детерминированно.
+    action_correction(env, model, action) корректирует команду перед шагом среды.
     step меняет частоту выборки кадров, сохраняя исходный шаг интегрирования.
     speed задаёт ускорение показа. После fast_after секунд оно утраивается.
     Для масштаба 1:1 задайте speed=1, fast_after=None. При show=False
     GIF сохраняется без вывода в ячейке. Повторный запуск заменяет файл.
     """
     path = _gif_path(f"rl_scenario_{scenario}.gif" if filename is None else filename)
-    h = rl_scenario_history(val_env, best_model, test_scenarios, scenario, seed=seed)
+    h = rl_scenario_history(val_env, best_model, test_scenarios, scenario, seed=seed,
+                            action_correction=action_correction)
     print(h["title"])
     return _save_animation(h, path, step, speed, fast_after, show)
 
@@ -243,16 +248,17 @@ def _scenario_key(test_scenarios, number):
     return keys[0]
 
 
-def rl_scenario_history(val_env, best_model, test_scenarios, scenario=1, *, seed=42):
+def rl_scenario_history(val_env, best_model, test_scenarios, scenario=1, *, seed=42,
+                        action_correction=None):
     """Сохраняет начальное состояние и результат каждого шага вплоть до конца эпизода."""
     name = _scenario_key(test_scenarios, scenario)
-    history = _rl_history(val_env, best_model, test_scenarios[name], seed)
+    history = _rl_history(val_env, best_model, test_scenarios[name], seed, action_correction)
     history["scenario"] = int(scenario)
     history["title"] = f"RL · Сценарий {name}"
     return history
 
 
-def _rl_history(val_env, best_model, params, seed):
+def _rl_history(val_env, best_model, params, seed, action_correction=None):
     env = deepcopy(val_env)
     env.reset(seed=seed)
     q = np.array(params["q_init"], dtype=float)
@@ -265,6 +271,8 @@ def _rl_history(val_env, best_model, params, seed):
 
     def policy_action(k, obs):
         action, _ = best_model.predict(obs, deterministic=True)
+        if action_correction is not None:
+            action = action_correction(env, best_model, action)
         return action
 
     return _record_history(env, env.max_steps, policy_action)
@@ -295,7 +303,8 @@ def _record_history(env, steps, get_action):
     t, qs, body, theta, error, rate, flags = map(np.asarray, zip(*data))
     sight = body @ sensor
     # Проверяем рисунок независимо от вычисления углов в среде.
-    np.testing.assert_allclose(np.degrees(np.arccos(np.clip(sight @ sun, -1, 1))), theta, atol=2e-6)
+    cos_sun = np.sum(sight * sun, axis=1)
+    np.testing.assert_allclose(np.degrees(np.arccos(np.clip(cos_sun, -1, 1))), theta, atol=2e-6)
     np.testing.assert_allclose(np.linalg.det(body), 1., atol=1e-10)
     cos_error = (np.trace(goal.T @ body, axis1=1, axis2=2) - 1.) / 2.
     np.testing.assert_allclose(np.degrees(np.arccos(np.clip(cos_error, -1, 1))), error, atol=3e-6)

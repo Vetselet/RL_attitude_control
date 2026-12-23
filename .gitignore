@@ -4,3 +4,6 @@
 .python-version
 __pycache__/
 *.pyc
+
+# Сокрытие файлов с весами обучения, чтобы не видеть изменения на гите построчно
+ppo_spacecraft_logs/** -diff

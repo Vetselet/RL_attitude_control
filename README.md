@@ -8,7 +8,7 @@
 ### Открытие в браузере
 
 ```sh
-uv run jupyter notebook "RL Attitude Control example.ipynb"
+uv run jupyter notebook "src/RL Attitude Control example.ipynb"
 ```
 
 Если Jupyter предложит выбрать ядро, выберите **Python 3 (ipykernel)**.
@@ -18,12 +18,15 @@ uv run jupyter notebook "RL Attitude Control example.ipynb"
 ```sh
 uv run jupyter nbconvert --to notebook --execute \
   --ExecutePreprocessor.kernel_name=python3 --ExecutePreprocessor.timeout=-1 \
-  --output "RL Attitude Control executed.ipynb" "RL Attitude Control example.ipynb"
+  --output "RL Attitude Control executed.ipynb" "src/RL Attitude Control example.ipynb"
 ```
 
-Команда также запускает обучение PPO. Результаты ячеек появятся
-в `RL Attitude Control executed.ipynb`, а веса и логи обучения — в
-`ppo_spacecraft_logs/`.
+По умолчанию ноутбук проверяет архивные веса и сравнивает PPO с поправкой
+и без неё. Для обучения задайте `CASES_TO_TRAIN` в настройках реестра.
+Включите `RUN_FINE_TUNING` для дообучения из общего архива или
+`RUN_INDEPENDENT_TRAINING` для обучения с нуля на пяти seed для каждого
+из трёх кейсов. Результаты серий сохраняются в `ppo_spacecraft_logs/`
+в каталоге выбранной целевой ориентации.
 
 ### Запуск в VS Code
 

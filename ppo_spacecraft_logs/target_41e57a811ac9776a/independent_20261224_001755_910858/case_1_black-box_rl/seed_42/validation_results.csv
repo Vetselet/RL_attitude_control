@@ -1,0 +1,4 @@
+step,n_validation,violations,successes,success_rate,mean_steady_angle_deg,mean_settling_time_s,mean_reward,is_best
+12288,40,3,0,0.0,102.44416525715481,nan,-118485.70803504137,True
+20480,40,0,0,0.0,94.97373674986007,nan,-116120.31017626729,True
+32768,40,4,0,0.0,107.47180450937381,nan,-122578.14490201007,False
